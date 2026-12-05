@@ -1,0 +1,59 @@
+# =====================================================================
+#  Academic ERP - backend configuration
+#  Database: PostgreSQL.
+#  Secrets (Google client id/secret, DB password) are NOT stored here.
+#  They are read from environment variables or from backend/.env
+#  (copy .env.example to .env and fill it in - .env is git-ignored).
+# =====================================================================
+spring:
+  application:
+    name: academic-erp
+
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:academic_erp}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      # Schema is created by database/create_tables.sql + alter_tables.sql.
+      # Hibernate only checks that the entities match the tables.
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope: openid, profile, email
+
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    # Let Tomcat read an oversized upload completely so that the client
+    # receives our 413 JSON error instead of a reset connection.
+    max-swallow-size: -1
+
+app:
+  # Where the React app runs. After Google login the user is sent here.
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # Folder on disk where photographs are stored (only the path goes in the DB).
+  upload-dir: ${UPLOAD_DIR:uploads}
+  # Maximum photograph size accepted by the application (bytes) - 2 MB.
+  max-photo-size: 2097152
+
+logging:
+  level:
+    com.esd.academicerp: INFO
